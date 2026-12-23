@@ -1,6 +1,21 @@
 # <name>.parts.<algo> -> check parts -> join, decompress, untar -> check files -> <outdir>/<folder>
 
 
+# No output marker: always read every part, even when a previous check succeeded.
+rule verify:
+    input:
+        verify_manifests,
+    threads: config["threads"]["hash"]
+    conda:
+        "../envs/unpack.yaml"
+    container:
+        container_for("unpack")
+    shell:
+        "for manifest in {input:q}; do "
+        'bash {SCRIPTS:q}/verify_hashes.sh --manifest "$manifest" --threads {threads} --report ""; '
+        "done"
+
+
 rule unpack:
     input:
         lambda w: [f"{UNPACK_OUT}/{name}.restored.txt" for name in read_archives()],

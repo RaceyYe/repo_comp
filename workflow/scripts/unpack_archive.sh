@@ -18,9 +18,8 @@ case "${names[0]}" in
 esac
 
 mkdir -p "$dest"
-work="$dest/.$name.partial"
-rm -rf "$work"; mkdir "$work"
-trap 'rm -rf "$work"' EXIT
+work=$(mktemp -d -- "$dest/.repo_comp.restore.XXXXXXXX")
+trap 'rm -rf -- "$work"' EXIT
 
 say "restoring ${#names[@]} part(s) of $name"
 (cd "$src" && cat -- "${names[@]}") | "${decompress[@]}" \
@@ -30,7 +29,10 @@ bash "$here/verify_hashes.sh" --manifest "$files" --dir "$work" --threads "$thre
 found=$(find "$work" -type f -printf x | wc -c)
 [[ $found -eq $(wc -l < "$files") ]] || die "$found files restored, $(wc -l < "$files") in $files"
 
-top=$(find "$work" -mindepth 1 -maxdepth 1 -printf '%f\n')
-[[ ! -e $dest/$top && ! -L $dest/$top ]] || die "$dest/$top already exists; move it away or change unpack.outdir"
-mv -T -- "$work/$top" "$dest/$top"
+mapfile -d '' -t roots < <(find "$work" -mindepth 1 -maxdepth 1 -printf '%f\0')
+[[ ${#roots[@]} == 1 ]] || die "expected one top-level folder in $name"
+top=${roots[0]}
+[[ -d $work/$top && ! -L $work/$top ]] || die "$name has no top-level folder"
+mv -nT -- "$work/$top" "$dest/$top"
+[[ ! -e $work/$top ]] || die "$dest/$top already exists; move it away or change unpack.outdir"
 say "restored $dest/$top: $found files match $(basename "$files")" | tee "$report"

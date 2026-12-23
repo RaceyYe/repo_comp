@@ -2,6 +2,7 @@
 # Pack folders into hashed, split archives, and restore them
 #
 #   uv run snakemake pack      hash files -> tar | zstd | split -> hash + re-check parts
+#   uv run snakemake verify    re-check existing parts and file manifests
 #   uv run snakemake unpack    check parts -> join | decompress | untar -> check files
 #   (add -n for a dry-run; profiles/default runs the rules in Apptainer)
 # =============================================================================

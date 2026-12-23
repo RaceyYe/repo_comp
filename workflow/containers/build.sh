@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/../.."
 
-VERSION="${VERSION:-0.1.0}"
+declare -A versions=([pack]=0.2.0 [unpack]=0.1.0)
 
 # Snakemake caches each image as .snakemake/singularity/<md5 of the URI>.simg and never
 # re-converts it, so a rebuilt tag would keep running the old SIF: drop it.
@@ -21,7 +21,7 @@ for t in "${targets[@]}"; do
     pack|unpack) ;;
     *) echo "usage: $0 [pack|unpack ...]" >&2; exit 1 ;;
   esac
-  tag="local/repocomp-$t:${VERSION}"
+  tag="local/repocomp-$t:${VERSION:-${versions[$t]}}"
   docker build -f "workflow/containers/$t.Dockerfile" -t "$tag" workflow/envs
   drop_stale_sif "$tag"
   docker run --rm "$tag" bash -c \

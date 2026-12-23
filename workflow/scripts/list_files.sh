@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# List a folder's contents without the blacklisted paths, NUL-separated and sorted.
-#   list_files.sh --source DIR --blacklist FILE|"" --mode paths|stat
-# paths: every entry as <folder name>/<path>    stat: type, size, mtime and path of non-folders
-# Blacklist: one literal path per line, relative to DIR; # comments and blank lines are ignored.
+# One NUL-delimited record per entry: type, size, mtime, ctime, ./folder/path.
+#   list_files.sh --source DIR --blacklist FILE|""
+# Paths are literal. Ignore blank lines and comments beginning with #.
 source "$(dirname "$(readlink -f "$0")")/common.sh"
-parse_args "source blacklist mode" "$@"
+parse_args "source blacklist" "$@"
 
 [[ -d $source ]] || die "$source is not a folder (or not bound into the container: see --bind in profiles/default)"
 base=$(basename "$source")
@@ -16,24 +15,24 @@ if [[ -n $blacklist ]]; then
   while IFS= read -r line || [[ -n $line ]]; do
     line=${line%$'\r'}
     [[ -z ${line//[[:space:]]/} || $line == \#* ]] && continue
-    while [[ $line == ./* ]]; do line=${line#./}; done
-    while [[ $line == */ && $line != / ]]; do line=${line%/}; done
-    [[ -n $line && $line != . && $line != /* && "/$line/" != */../* ]] \
-      || die "blacklist: '$line' is not a path inside the folder"
-    if [[ ! -e ./$base/$line && ! -L ./$base/$line ]]; then
+    [[ $line != /* && "/$line/" != */../* ]] || die "blacklist: '$line' is not a path inside the folder"
+    # Normalize separators and dot components without following symlinks.
+    IFS=/ read -ra components <<< "$line"
+    path=
+    for component in "${components[@]}"; do
+      [[ -z $component || $component == . ]] || path+=${path:+/}$component
+    done
+    [[ -n $path ]] || die "blacklist: '$line' is not a path inside the folder"
+    if [[ ! -e ./$base/$path && ! -L ./$base/$path ]]; then
       say "WARNING: blacklist: '$line' matches nothing in $source" >&2
-      continue
     fi
     # find -path takes a glob: escape its special characters
-    pattern=$(printf '%s' "$base/$line" | sed 's/[][*?\\]/\\&/g')
+    pattern=$(printf '%s' "$base/$path" | sed 's/[][*?\\]/\\&/g')
     ((${#prune[@]})) && prune+=(-o)
     prune+=(-path "./$pattern")
   done < "$blacklist"
 fi
 ((${#prune[@]})) && prune=(\( "${prune[@]}" \) -prune -o)
 
-case "$mode" in   # sockets cannot be archived
-  paths) find "./$base" "${prune[@]}" ! -type s -print0 | sed -z 's|^\./||' ;;
-  stat)  find "./$base" "${prune[@]}" ! -type s ! -type d -printf '%y %s %T@ %P\0' ;;
-  *)     die "--mode: paths or stat" ;;
-esac | sort -z
+# Include directories so additions, removals and metadata changes are visible.
+find "./$base" "${prune[@]}" ! -type s -printf '%y %s %T@ %C@ %p\0' | sort -z -k5

@@ -1,7 +1,7 @@
 # =============================================================================
 # Pack folders into hashed, split archives / restore them.
 #   Defaults and allowed values: workflow/schemas/config.schema.yaml
-#   uv run snakemake pack | uv run snakemake unpack
+#   uv run snakemake pack | uv run snakemake verify | uv run snakemake unpack
 # =============================================================================
 
 hash: sha256                # sha256 | md5 (packing; unpacking reads it from the archive)
@@ -22,7 +22,7 @@ pack:
 
 unpack:
   outdir: results/unpacked  # each folder is restored under its original name here
-  archives: []
+  archives: []              # verify also uses this list, defaulting to pack.folders if empty
   # archives:
   #   - results/packed/stale_repo                  # folder holding the parts + hash files
 
