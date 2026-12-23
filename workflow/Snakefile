@@ -1,0 +1,6 @@
+# Snakemake entry point.
+# Rules are auto-discovered from workflow/rules/*.smk
+
+configfile: "config/config.yaml"
+
+include: "rules/*.smk"

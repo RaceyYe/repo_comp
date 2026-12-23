@@ -1,0 +1,15 @@
+# generated outputs (keep the directory, ignore contents)
+results/*
+!results/.gitkeep
+logs/*
+!logs/.gitkeep
+
+# snakemake internals
+.snakemake/
+
+# python
+__pycache__/
+*.pyc
+
+# os
+.DS_Store
