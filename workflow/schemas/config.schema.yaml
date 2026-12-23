@@ -1,0 +1,53 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+type: object
+additionalProperties: false
+properties:
+  hash: {type: string, enum: [sha256, md5], default: sha256}
+  logdir: {type: string, default: logs}
+  pack:
+    type: object
+    additionalProperties: false
+    default: {}
+    properties:
+      outdir: {type: string, default: results/packed}
+      format: {type: string, enum: [tar.zst, tar.gz], default: tar.zst}
+      level: {type: [integer, "null"], minimum: 1, maximum: 19, default: null}
+      split_size: {type: [string, integer], pattern: "^[1-9][0-9]*([KMGT](i?B)?)?$", default: 3500MB}
+      blacklist: {type: [string, "null"], default: null}
+      folders:
+        type: array
+        default: []
+        items:
+          anyOf:
+            - {type: string, minLength: 1}
+            - type: object
+              additionalProperties: false
+              required: [path]
+              properties:
+                path: {type: string, minLength: 1}
+                name: {type: string, minLength: 1}
+                blacklist: {type: [string, "null"]}
+  unpack:
+    type: object
+    additionalProperties: false
+    default: {}
+    properties:
+      outdir: {type: string, default: results/unpacked}
+      archives:
+        type: array
+        default: []
+        items: {type: string, minLength: 1}
+  containers:
+    type: object
+    additionalProperties: false
+    default: {}
+    properties:
+      pack: {type: [string, "null"], default: null}
+      unpack: {type: [string, "null"], default: null}
+  threads:
+    type: object
+    additionalProperties: false
+    default: {}
+    properties:
+      hash: {type: integer, minimum: 1, default: 4}
+      compress: {type: integer, minimum: 1, default: 8}

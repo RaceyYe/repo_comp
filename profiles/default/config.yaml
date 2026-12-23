@@ -1,0 +1,16 @@
+# Auto-loaded when Snakemake runs from the project folder.
+# Rule code runs in per-function containers (workflow/containers/build.sh).
+software-deployment-method:
+  - apptainer
+# Folders outside the project are invisible to the containers unless bound here.
+apptainer-args: "--cleanenv --bind /mnt,/home"
+cores: all
+keep-going: true
+rerun-incomplete: true
+# No "code"/"software-env" trigger: a pipeline update must not repack finished archives.
+rerun-triggers:
+  - mtime
+  - params
+  - input
+printshellcmds: true
+show-failed-logs: true

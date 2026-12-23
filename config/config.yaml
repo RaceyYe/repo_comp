@@ -1,2 +1,35 @@
-# Main pipeline configuration
-samples: "config/samples.tsv"
+# =============================================================================
+# Pack folders into hashed, split archives / restore them.
+#   Defaults and allowed values: workflow/schemas/config.schema.yaml
+#   uv run snakemake pack | uv run snakemake unpack
+# =============================================================================
+
+hash: sha256                # sha256 | md5 (packing; unpacking reads it from the archive)
+logdir: logs
+
+pack:
+  outdir: results/packed    # -> <outdir>/<name>/
+  format: tar.zst           # tar.zst | tar.gz
+  level: null               # null = tool default (zstd 3, gzip 6); 1-19 for zst, 1-9 for gz
+  split_size: 3500MB        # as `split -b`: MB = 1000^2, M = 1024^2, GB, G, ...
+  blacklist: null           # used for every folder that sets none of its own
+  folders: []
+  # folders:
+  #   - /mnt/e/some/stale_repo                     # name = folder name
+  #   - path: /mnt/e/other/repo
+  #     name: other_repo_2026                      # archive name
+  #     blacklist: config/blacklist.example.txt    # relative paths to leave out
+
+unpack:
+  outdir: results/unpacked  # each folder is restored under its original name here
+  archives: []
+  # archives:
+  #   - results/packed/stale_repo                  # folder holding the parts + hash files
+
+containers:                 # null = local/repocomp-pack, -unpack; or a URI / .sif path
+  pack: null
+  unpack: null
+
+threads:
+  hash: 4
+  compress: 8

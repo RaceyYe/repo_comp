@@ -1,0 +1,6 @@
+# One path per line, relative to the packed folder. A folder blocks everything in it.
+# Paths are literal (no wildcards). Blank lines and lines starting with # are ignored.
+.snakemake
+.venv
+results/tmp
+data/raw/huge_file.bam
