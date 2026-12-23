@@ -1,0 +1,7 @@
+# Unpack rules (verify_archive, unpack). Also installed in local/repocomp-unpack.
+channels:
+  - conda-forge
+dependencies:
+  - tar=1.35
+  - zstd=1.5
+  - pigz=2.8

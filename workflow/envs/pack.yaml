@@ -1,0 +1,7 @@
+# Pack rules (hash_files, pack, verify_parts). Also installed in local/repocomp-pack.
+channels:
+  - conda-forge
+dependencies:
+  - tar=1.35
+  - zstd=1.5
+  - pigz=2.8

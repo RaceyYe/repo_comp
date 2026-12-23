@@ -1,0 +1,11 @@
+[project]
+name = "repo-comp"
+version = "0.1.0"
+description = "Host-side runner for the folder pack/unpack Snakemake workflow (rule code runs in containers)"
+requires-python = ">=3.12"
+dependencies = [
+    "snakemake>=9.27,<10",
+]
+
+[tool.uv]
+package = false
