@@ -1,6 +1,20 @@
-# Snakemake entry point.
-# Rules are auto-discovered from workflow/rules/*.smk
+# =============================================================================
+# Pack folders into hashed, split archives, and restore them
+#
+#   uv run snakemake pack      hash files -> tar | zstd | split -> hash + re-check parts
+#   uv run snakemake unpack    check parts -> join | decompress | untar -> check files
+#   (add -n for a dry-run; profiles/default runs the rules in Apptainer)
+# =============================================================================
+
 
 configfile: "config/config.yaml"
 
-include: "rules/*.smk"
+
+include: "rules/common.smk"
+include: "rules/pack.smk"
+include: "rules/unpack.smk"
+
+
+localrules:
+    pack,
+    unpack,
